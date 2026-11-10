@@ -1,0 +1,39 @@
+# Dependencias de FlowWatch (fase 1). El binario Go corre fuera de Docker en desarrollo.
+#
+#   docker compose -f docker/flowwatch.yml up -d
+#   MONGO_URI=mongodb://127.0.0.1:27018 REDIS_ADDR=127.0.0.1:6380 go run ./cmd/flowwatch all
+name: flowwatch
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: flowwatch-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - fw_mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: flowwatch-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - fw_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  fw_mongo:
+  fw_redis:

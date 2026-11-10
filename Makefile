@@ -40,3 +40,25 @@ panel: ## muestra la URL del panel de operación
 
 demo: ## run the end-to-end smoke test against the running stack
 	N8N_URL=$(N8N_URL) ./scripts/smoke_test.sh
+
+# --- FlowWatch (monitoreo de automatizaciones) -------------------------------
+FW_COMPOSE := docker compose -f docker/flowwatch.yml
+FW_DIR := apps/flowwatch
+FW_ENV := MONGO_URI=mongodb://127.0.0.1:27018 REDIS_ADDR=127.0.0.1:6380
+
+.PHONY: fw-deps fw-run fw-test fw-smoke fw-down
+
+fw-deps: ## levanta mongo y redis de FlowWatch (27018 / 6380)
+	$(FW_COMPOSE) up -d --wait
+
+fw-run: ## corre ingestor + worker de FlowWatch en :8095
+	cd $(FW_DIR) && $(FW_ENV) go run ./cmd/flowwatch all
+
+fw-test: ## tests deterministas de FlowWatch
+	cd $(FW_DIR) && go test ./...
+
+fw-smoke: ## 1.000 eventos sintéticos, idempotencia y summaries
+	cd $(FW_DIR) && $(FW_ENV) RATE_MAX=100000 python3 scripts/fw_smoke.py
+
+fw-down: ## apaga mongo y redis de FlowWatch (conserva volúmenes)
+	$(FW_COMPOSE) down
