@@ -1,0 +1,5 @@
+panel/node_modules
+panel/.next
+scripts
+samples
+*.md

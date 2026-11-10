@@ -1,0 +1,203 @@
+# FlowWatch en k3s (k3d). Puertos del host: 8196 -> API, 3101 -> panel.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flowwatch
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-data
+  namespace: flowwatch
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: flowwatch
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+  namespace: flowwatch
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: mongo }
+  template:
+    metadata:
+      labels: { app: mongo }
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:7
+          args: ["--quiet"]
+          ports: [{ containerPort: 27017 }]
+          volumeMounts:
+            - { name: data, mountPath: /data/db }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 768Mi }
+          readinessProbe:
+            exec: { command: ["mongosh", "--quiet", "--eval", "db.adminCommand('ping')"] }
+            initialDelaySeconds: 8
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: mongo-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+  namespace: flowwatch
+spec:
+  selector: { app: mongo }
+  ports: [{ port: 27017, targetPort: 27017 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: flowwatch
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["--appendonly", "yes", "--appendfsync", "everysec"]
+          ports: [{ containerPort: 6379 }]
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: redis-data }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: flowwatch
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379, targetPort: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flowwatch
+  namespace: flowwatch
+  labels: { app: flowwatch }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: flowwatch }
+  template:
+    metadata:
+      labels: { app: flowwatch }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8095"
+    spec:
+      # el pod debe salir limpio en menos de 10 s: la cola vive en Redis
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: flowwatch
+          image: flowwatch:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8095 }
+          env:
+            - { name: LISTEN, value: ":8095" }
+            - { name: MONGO_URI, value: "mongodb://mongo:27017" }
+            - { name: MONGO_DB, value: "flowwatch" }
+            - { name: REDIS_ADDR, value: "redis:6379" }
+            - { name: ALERT_FILE, value: "/tmp/alerts.log" }
+            - { name: RATE_MAX, value: "100000" }
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flowwatch
+  namespace: flowwatch
+spec:
+  type: NodePort
+  selector: { app: flowwatch }
+  ports:
+    - { port: 8095, targetPort: 8095, nodePort: 30080 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: panel
+  namespace: flowwatch
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: panel }
+  template:
+    metadata:
+      labels: { app: panel }
+    spec:
+      containers:
+        - name: panel
+          image: flowwatch-panel:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 3100 }]
+          env:
+            - { name: FLOWWATCH_API, value: "http://flowwatch:8095" }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 320Mi }
+          readinessProbe:
+            httpGet: { path: /, port: 3100 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: panel
+  namespace: flowwatch
+spec:
+  type: NodePort
+  selector: { app: panel }
+  ports:
+    - { port: 3100, targetPort: 3100, nodePort: 30081 }

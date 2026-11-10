@@ -77,3 +77,29 @@ fw-panel-run: ## sirve el panel en :3100 contra el API en :8095
 
 fw-down: ## apaga mongo y redis de FlowWatch (conserva volúmenes)
 	$(FW_COMPOSE) down
+
+K3D ?= /home/fperez/bin/k3d
+KUBECTL ?= /home/fperez/bin/kubectl
+
+k3d-images: ## compila las imagenes de FlowWatch y del panel
+	docker build -t flowwatch:0.1.0 $(FW_DIR)
+	docker build -t flowwatch-panel:0.1.0 $(FW_DIR)/panel
+
+k3d-up: k3d-images ## crea el cluster k3d y despliega FlowWatch (:8196 API, :3101 panel)
+	$(K3D) cluster create flowwatch --servers 1 --agents 0 \
+		--k3s-arg "--disable=traefik@server:0" \
+		-p "8196:30080@server:0" -p "3101:30081@server:0" --wait
+	$(K3D) image import flowwatch:0.1.0 flowwatch-panel:0.1.0 -c flowwatch
+	$(KUBECTL) apply -f k8s/flowwatch.yaml
+	$(KUBECTL) -n flowwatch rollout status deploy/mongo --timeout=180s
+	$(KUBECTL) -n flowwatch rollout status deploy/flowwatch --timeout=180s
+	$(KUBECTL) -n flowwatch rollout status deploy/panel --timeout=180s
+
+k3d-test: ## prueba de caida de un pod de FlowWatch
+	cd $(FW_DIR) && python3 scripts/k3d_kill_test.py
+
+k3d-test-hard: ## borra todos los pods de FlowWatch durante la carga
+	cd $(FW_DIR) && python3 scripts/k3d_kill_test.py --hard --cleanup
+
+k3d-down: ## borra el cluster k3d (y sus volumenes)
+	$(K3D) cluster delete flowwatch

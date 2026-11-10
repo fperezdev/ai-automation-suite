@@ -14,6 +14,10 @@ make fw-smoke   # 1.000 eventos sintéticos + idempotencia + summaries
 make fw-test    # tests de validación y percentiles
 make fw-eval    # set dorado: 30 casos con resultado esperado
 make fw-panel-run   # panel Next.js en http://localhost:3100
+
+# despliegue en k3s (k3d) y prueba de caída de pod
+make k3d-up          # imágenes + cluster + manifests (:8196 API, :3101 panel)
+make k3d-test-hard   # borra todos los pods durante la carga; debe dar 400/400 sin duplicados
 ```
 
 ## API
@@ -74,4 +78,7 @@ scripts/make_golden.py       genera el set dorado
 scripts/fw_eval.py           eval del set dorado (30/30)
 samples/golden.json          30 casos con expectativas
 panel/                       panel Next.js en :3100 (ver panel/README.md)
+Dockerfile                   imagen distroless de 20 MB para el API
+../../k8s/flowwatch.yaml     namespace, mongo/redis con PVC, 2 réplicas, NodePorts
+../../docs/deploy-k3d.md     despliegue y resultados de la prueba de caída
 ```
