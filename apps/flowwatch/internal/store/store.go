@@ -120,8 +120,9 @@ func (s *Store) Summary(ctx context.Context, flow string, days int) (Summary, er
 			out.Errors++
 		}
 		dur = append(dur, r.DurationMS)
-		if r.StartedAt.After(out.LastRun) {
-			out.LastRun = r.StartedAt
+		if out.LastRun == nil || r.StartedAt.After(*out.LastRun) {
+			t := r.StartedAt
+			out.LastRun = &t
 		}
 	}
 	out.P50MS = rules.Percentile(dur, 50)
@@ -136,7 +137,7 @@ type Summary struct {
 	Errors     int       `json:"errors"`
 	P50MS      int64     `json:"p50_ms"`
 	P95MS      int64     `json:"p95_ms"`
-	LastRun    time.Time `json:"last_run"`
+	LastRun    *time.Time `json:"last_run"`
 	ConsecErr  int64     `json:"consecutive_errors"`
 }
 

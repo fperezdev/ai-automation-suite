@@ -46,7 +46,7 @@ FW_COMPOSE := docker compose -f docker/flowwatch.yml
 FW_DIR := apps/flowwatch
 FW_ENV := MONGO_URI=mongodb://127.0.0.1:27018 REDIS_ADDR=127.0.0.1:6380
 
-.PHONY: fw-deps fw-run fw-test fw-smoke fw-golden fw-eval fw-down
+.PHONY: fw-deps fw-run fw-test fw-smoke fw-golden fw-eval fw-down fw-panel-deps fw-panel-build fw-panel-run
 
 fw-deps: ## levanta mongo y redis de FlowWatch (27018 / 6380)
 	$(FW_COMPOSE) up -d --wait
@@ -65,6 +65,15 @@ fw-golden: ## regenera el set dorado de 30 casos (samples/golden.json)
 
 fw-eval: ## corre los 30 casos del set dorado contra el API y compara expectativas
 	cd $(FW_DIR) && python3 scripts/fw_eval.py
+
+fw-panel-deps: ## instala dependencias del panel Next.js
+	cd $(FW_DIR)/panel && npm install --no-audit --no-fund
+
+fw-panel-build: ## compila el panel Next.js
+	cd $(FW_DIR)/panel && npm run build
+
+fw-panel-run: ## sirve el panel en :3100 contra el API en :8095
+	cd $(FW_DIR)/panel && FLOWWATCH_API=http://127.0.0.1:8095 npm run start
 
 fw-down: ## apaga mongo y redis de FlowWatch (conserva volúmenes)
 	$(FW_COMPOSE) down

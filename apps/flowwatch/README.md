@@ -13,6 +13,7 @@ make fw-run     # ingestor + worker en :8095
 make fw-smoke   # 1.000 eventos sintéticos + idempotencia + summaries
 make fw-test    # tests de validación y percentiles
 make fw-eval    # set dorado: 30 casos con resultado esperado
+make fw-panel-run   # panel Next.js en http://localhost:3100
 ```
 
 ## API
@@ -72,4 +73,5 @@ scripts/fw_smoke.py          prueba de humo re-ejecutable (1.000 eventos)
 scripts/make_golden.py       genera el set dorado
 scripts/fw_eval.py           eval del set dorado (30/30)
 samples/golden.json          30 casos con expectativas
+panel/                       panel Next.js en :3100 (ver panel/README.md)
 ```

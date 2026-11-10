@@ -132,7 +132,9 @@ func (s *Server) getSummary(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "mongo_error", "detail": err.Error()})
 		return
 	}
-	sum.ConsecErr = s.Queue.Consec(r.Context(), flow)
+	if sum.Runs > 0 {
+		sum.ConsecErr = s.Queue.Consec(r.Context(), flow)
+	}
 	writeJSON(w, http.StatusOK, sum)
 }
 
