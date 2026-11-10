@@ -51,7 +51,7 @@ func (s *Server) authorize(r *http.Request) bool {
 func (s *Server) postEvent(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	if !s.authorize(r) {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"code": "unauthorized", "message": "token inválido o ausente"})
 		return
 	}
 	body := make([]byte, 0, 4096)
@@ -87,7 +87,7 @@ func (s *Server) postEvent(w http.ResponseWriter, r *http.Request) {
 	}
 	if !ok {
 		w.Header().Set("Retry-After", "60")
-		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "rate_limited", "flow": ev.Flow})
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"code": "rate_limited", "message": "más de 60 eventos/min para el flujo", "flow": ev.Flow})
 		return
 	}
 
@@ -97,7 +97,7 @@ func (s *Server) postEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !claimed {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "duplicate_run", "run_id": ev.RunID})
+		writeJSON(w, http.StatusConflict, map[string]string{"code": "duplicate_run", "message": "run_id ya registrado", "run_id": ev.RunID})
 		return
 	}
 
@@ -191,6 +191,13 @@ func (s *Server) metrics(w http.ResponseWriter, r *http.Request) {
 	b.WriteString("# HELP fw_flows Flujos conocidos.\n")
 	b.WriteString("# TYPE fw_flows gauge\n")
 	fmt.Fprintf(&b, "fw_flows %d\n", len(flows))
+	b.WriteString("# HELP fw_alerts_total Alertas enviadas por flujo.\n")
+	b.WriteString("# TYPE fw_alerts_total counter\n")
+	for _, f := range flows {
+		if name, ok := f.(string); ok {
+			fmt.Fprintf(&b, "fw_alerts_total{flow=%q} %d\n", name, s.Queue.Alerts(ctx, name))
+		}
+	}
 	b.WriteString("# HELP fw_consecutive_errors Errores seguidos por flujo.\n")
 	b.WriteString("# TYPE fw_consecutive_errors gauge\n")
 	for _, f := range flows {

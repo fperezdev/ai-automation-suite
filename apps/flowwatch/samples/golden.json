@@ -1,0 +1,453 @@
+{
+  "version": 1,
+  "generated_by": "make_golden.py",
+  "checks": [
+    {
+      "id": "invalid_flow",
+      "kind": "http",
+      "flow": "{ts}-Bad_Flow",
+      "body": {
+        "flow": "Bad_Flow",
+        "run_id": "gkbad1",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_flow"
+      }
+    },
+    {
+      "id": "invalid_run_id",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "gkbad",
+        "run_id": "x",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_run_id"
+      }
+    },
+    {
+      "id": "invalid_status",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "gkbad",
+        "run_id": "gkbad3",
+        "status": "done",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_status"
+      }
+    },
+    {
+      "id": "invalid_error",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "gkbad",
+        "run_id": "gkbad4",
+        "status": "error",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_error"
+      }
+    },
+    {
+      "id": "invalid_items",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "gkbad",
+        "run_id": "gkbad6",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z",
+        "items": -1
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_items"
+      }
+    },
+    {
+      "id": "invalid_meta",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "gkbad",
+        "run_id": "gkbad7",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:01Z",
+        "meta": {
+          "blob": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_meta"
+      }
+    },
+    {
+      "id": "invalid_window-invertida",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "{ts}-gkbad",
+        "run_id": "gkbad5",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:05Z",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_window"
+      }
+    },
+    {
+      "id": "invalid_window-sin-marca",
+      "kind": "http",
+      "flow": "{ts}-gkbad",
+      "body": {
+        "flow": "{ts}-gkbad",
+        "run_id": "gkbad8",
+        "status": "ok",
+        "finished_at": "2026-11-01T12:00:01Z"
+      },
+      "expect": {
+        "status": 400,
+        "code": "invalid_window"
+      }
+    },
+    {
+      "id": "invalid_json-campo",
+      "kind": "raw",
+      "flow": "{ts}-gkbad",
+      "raw": "{\"flow\":\"{ts}-gkbad\",\"run_id\":\"gkbad9\",\"status\":\"ok\",\"started_at\":\"2026-11-01T12:00:00Z\",\"finished_at\":\"2026-11-01T12:00:01Z\",\"extra\":1}",
+      "expect": {
+        "status": 400,
+        "code": "invalid_json"
+      }
+    },
+    {
+      "id": "invalid_json-roto",
+      "kind": "raw",
+      "flow": "{ts}-gkbad",
+      "raw": "{\"flow\":",
+      "expect": {
+        "status": 400,
+        "code": "invalid_json"
+      }
+    },
+    {
+      "id": "ok-1",
+      "kind": "accept",
+      "flow": "{ts}-gk-ok",
+      "body": {
+        "flow": "{ts}-gk-ok",
+        "run_id": "{ts}-ok-1",
+        "status": "ok",
+        "started_at": "2026-11-01T12:00:00Z",
+        "finished_at": "2026-11-01T12:00:00.120000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "ok-2",
+      "kind": "accept",
+      "flow": "{ts}-gk-ok",
+      "body": {
+        "flow": "{ts}-gk-ok",
+        "run_id": "{ts}-ok-2",
+        "status": "ok",
+        "started_at": "2026-11-01T12:01:00Z",
+        "finished_at": "2026-11-01T12:01:00.900000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "ok-3",
+      "kind": "accept",
+      "flow": "{ts}-gk-ok",
+      "body": {
+        "flow": "{ts}-gk-ok",
+        "run_id": "{ts}-ok-3",
+        "status": "ok",
+        "started_at": "2026-11-01T12:02:00Z",
+        "finished_at": "2026-11-01T12:02:01.500000Z",
+        "items": 7
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "ok-4",
+      "kind": "accept",
+      "flow": "{ts}-gk-ok",
+      "body": {
+        "flow": "{ts}-gk-ok",
+        "run_id": "{ts}-ok-4",
+        "status": "ok",
+        "started_at": "2026-11-01T12:03:00Z",
+        "finished_at": "2026-11-01T12:03:02.910000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "ok-5",
+      "kind": "accept",
+      "flow": "{ts}-gk-ok",
+      "body": {
+        "flow": "{ts}-gk-ok",
+        "run_id": "{ts}-ok-5",
+        "status": "ok",
+        "started_at": "2026-11-01T12:04:00Z",
+        "finished_at": "2026-11-01T12:04:04.820000Z",
+        "items": 3,
+        "meta": {
+          "tenant": "sonrisa"
+        }
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "caida-1",
+      "kind": "accept",
+      "flow": "{ts}-gk-caida",
+      "body": {
+        "flow": "{ts}-gk-caida",
+        "run_id": "{ts}-caida-1",
+        "status": "error",
+        "started_at": "2026-11-01T12:05:00Z",
+        "finished_at": "2026-11-01T12:05:00.500000Z",
+        "items": 3,
+        "error": "timeout upstream"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "caida-2",
+      "kind": "accept",
+      "flow": "{ts}-gk-caida",
+      "body": {
+        "flow": "{ts}-gk-caida",
+        "run_id": "{ts}-caida-2",
+        "status": "error",
+        "started_at": "2026-11-01T12:06:00Z",
+        "finished_at": "2026-11-01T12:06:00.600000Z",
+        "items": 3,
+        "error": "timeout upstream"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "caida-3",
+      "kind": "accept",
+      "flow": "{ts}-gk-caida",
+      "body": {
+        "flow": "{ts}-gk-caida",
+        "run_id": "{ts}-caida-3",
+        "status": "error",
+        "started_at": "2026-11-01T12:07:00Z",
+        "finished_at": "2026-11-01T12:07:00.700000Z",
+        "items": 3,
+        "error": "timeout upstream"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "rec-1",
+      "kind": "accept",
+      "flow": "{ts}-gk-recupera",
+      "body": {
+        "flow": "{ts}-gk-recupera",
+        "run_id": "{ts}-rec-1",
+        "status": "error",
+        "started_at": "2026-11-01T12:08:00Z",
+        "finished_at": "2026-11-01T12:08:00.300000Z",
+        "items": 3,
+        "error": "boom"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "rec-2",
+      "kind": "accept",
+      "flow": "{ts}-gk-recupera",
+      "body": {
+        "flow": "{ts}-gk-recupera",
+        "run_id": "{ts}-rec-2",
+        "status": "error",
+        "started_at": "2026-11-01T12:09:00Z",
+        "finished_at": "2026-11-01T12:09:00.300000Z",
+        "items": 3,
+        "error": "boom"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "rec-3",
+      "kind": "accept",
+      "flow": "{ts}-gk-recupera",
+      "body": {
+        "flow": "{ts}-gk-recupera",
+        "run_id": "{ts}-rec-3",
+        "status": "error",
+        "started_at": "2026-11-01T12:10:00Z",
+        "finished_at": "2026-11-01T12:10:00.300000Z",
+        "items": 3,
+        "error": "boom"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "rec-4",
+      "kind": "accept",
+      "flow": "{ts}-gk-recupera",
+      "body": {
+        "flow": "{ts}-gk-recupera",
+        "run_id": "{ts}-rec-4",
+        "status": "ok",
+        "started_at": "2026-11-01T12:11:00Z",
+        "finished_at": "2026-11-01T12:11:00.300000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "rec-5",
+      "kind": "accept",
+      "flow": "{ts}-gk-recupera",
+      "body": {
+        "flow": "{ts}-gk-recupera",
+        "run_id": "{ts}-rec-5",
+        "status": "error",
+        "started_at": "2026-11-01T12:12:00Z",
+        "finished_at": "2026-11-01T12:12:00.300000Z",
+        "items": 3,
+        "error": "boom"
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "dup-1",
+      "kind": "accept",
+      "flow": "{ts}-gk-dup",
+      "body": {
+        "flow": "{ts}-gk-dup",
+        "run_id": "{ts}-dup-1",
+        "status": "ok",
+        "started_at": "2026-11-01T12:13:00Z",
+        "finished_at": "2026-11-01T12:13:00.100000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 202
+      }
+    },
+    {
+      "id": "dup-2-reenvio",
+      "kind": "http",
+      "flow": "{ts}-gk-dup",
+      "body": {
+        "flow": "{ts}-gk-dup",
+        "run_id": "{ts}-dup-1",
+        "status": "ok",
+        "started_at": "2026-11-01T12:13:00Z",
+        "finished_at": "2026-11-01T12:13:00.100000Z",
+        "items": 3
+      },
+      "expect": {
+        "status": 409,
+        "code": "duplicate_run"
+      }
+    },
+    {
+      "id": "sum-ok",
+      "kind": "summary",
+      "flow": "{ts}-gk-ok",
+      "expect": {
+        "runs": 5,
+        "errors": 0,
+        "p50_ms": 1500,
+        "p95_ms": 4820
+      }
+    },
+    {
+      "id": "sum-caida",
+      "kind": "summary",
+      "flow": "{ts}-gk-caida",
+      "expect": {
+        "runs": 3,
+        "errors": 3,
+        "p50_ms": 600,
+        "p95_ms": 700
+      }
+    },
+    {
+      "id": "sum-recupera",
+      "kind": "summary",
+      "flow": "{ts}-gk-recupera",
+      "expect": {
+        "runs": 5,
+        "errors": 4,
+        "p50_ms": 300,
+        "p95_ms": 300
+      }
+    },
+    {
+      "id": "alert-caida",
+      "kind": "alerts",
+      "flow": "{ts}-gk-caida",
+      "expect": 1
+    },
+    {
+      "id": "alert-recupera",
+      "kind": "alerts",
+      "flow": "{ts}-gk-recupera",
+      "expect": 1
+    }
+  ]
+}

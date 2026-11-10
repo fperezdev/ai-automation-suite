@@ -92,6 +92,7 @@ func (w *Worker) handle(ctx context.Context, ev *rules.Event) error {
 		w.Queue.RDB.Del(ctx, "fw:alerted:"+ev.Flow)
 		return err
 	}
+	w.Queue.IncrAlerts(ctx, ev.Flow)
 	log.Printf("worker: alerta enviada flow=%s consec=%d", ev.Flow, n)
 	return nil
 }

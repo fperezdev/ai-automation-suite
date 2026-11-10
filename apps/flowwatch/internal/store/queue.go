@@ -117,6 +117,17 @@ func (q *Queue) AlertOnce(ctx context.Context, flow string) (bool, error) {
 	return q.RDB.SetNX(ctx, "fw:alerted:"+flow, "1", 24*time.Hour).Result()
 }
 
+// IncrAlerts cuenta las alertas efectivamente enviadas por flujo.
+func (q *Queue) IncrAlerts(ctx context.Context, flow string) {
+	q.RDB.Incr(ctx, "fw:alerts:"+flow)
+}
+
+// Alerts devuelve cuántas alertas se enviaron para un flujo.
+func (q *Queue) Alerts(ctx context.Context, flow string) int64 {
+	n, _ := q.RDB.Get(ctx, "fw:alerts:"+flow).Int64()
+	return n
+}
+
 // Flush borra las claves de FlowWatch (solo para pruebas).
 func (q *Queue) Flush(ctx context.Context) error {
 	keys, err := q.RDB.Keys(ctx, "fw:*").Result()

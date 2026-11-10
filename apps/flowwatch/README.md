@@ -12,6 +12,7 @@ make fw-deps    # mongo :27018 y redis :6380 en Docker
 make fw-run     # ingestor + worker en :8095
 make fw-smoke   # 1.000 eventos sintéticos + idempotencia + summaries
 make fw-test    # tests de validación y percentiles
+make fw-eval    # set dorado: 30 casos con resultado esperado
 ```
 
 ## API
@@ -49,6 +50,15 @@ Variables: `MONGO_URI` (27018), `MONGO_DB` (`flowwatch`), `REDIS_ADDR` (6380), `
 reenvío de 200 → **200 × 409**, cola drena a 0 y los p50/p95 del API coinciden con el cálculo local
 al milisegundo.
 
+## Set dorado
+
+`samples/golden.json` (generado por `make fw-golden`) define **30 casos** con su resultado esperado:
+10 payloads inválidos con su código atómico, 13 eventos aceptados, 1 reenvío que debe dar `409`,
+3 summaries con p50/p95 fijados de antemano y 2 verificaciones de alerta (una por episodio).
+
+Medido: **30/30 · cola=0**. Las alertas quedan registradas en `fw_alerts_total{flow}` y se pueden
+auditar sin mirar logs.
+
 ## Estructura
 
 ```
@@ -58,5 +68,8 @@ internal/store/              Mongo (runs, events_raw con TTL) y Redis (cola, ded
 internal/server/             contrato HTTP
 internal/worker/             consumo, guardado y alertas
 internal/alert/              emisor (archivo o comando)
-scripts/fw_smoke.py          prueba de humo re-ejecutable
+scripts/fw_smoke.py          prueba de humo re-ejecutable (1.000 eventos)
+scripts/make_golden.py       genera el set dorado
+scripts/fw_eval.py           eval del set dorado (30/30)
+samples/golden.json          30 casos con expectativas
 ```

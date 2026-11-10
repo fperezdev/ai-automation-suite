@@ -46,7 +46,7 @@ FW_COMPOSE := docker compose -f docker/flowwatch.yml
 FW_DIR := apps/flowwatch
 FW_ENV := MONGO_URI=mongodb://127.0.0.1:27018 REDIS_ADDR=127.0.0.1:6380
 
-.PHONY: fw-deps fw-run fw-test fw-smoke fw-down
+.PHONY: fw-deps fw-run fw-test fw-smoke fw-golden fw-eval fw-down
 
 fw-deps: ## levanta mongo y redis de FlowWatch (27018 / 6380)
 	$(FW_COMPOSE) up -d --wait
@@ -59,6 +59,12 @@ fw-test: ## tests deterministas de FlowWatch
 
 fw-smoke: ## 1.000 eventos sintéticos, idempotencia y summaries
 	cd $(FW_DIR) && $(FW_ENV) RATE_MAX=100000 python3 scripts/fw_smoke.py
+
+fw-golden: ## regenera el set dorado de 30 casos (samples/golden.json)
+	cd $(FW_DIR) && python3 scripts/make_golden.py
+
+fw-eval: ## corre los 30 casos del set dorado contra el API y compara expectativas
+	cd $(FW_DIR) && python3 scripts/fw_eval.py
 
 fw-down: ## apaga mongo y redis de FlowWatch (conserva volúmenes)
 	$(FW_COMPOSE) down
