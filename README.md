@@ -10,6 +10,14 @@
 [![Leads 30/30](https://img.shields.io/badge/leads-30%2F30-brightgreen.svg)](case/leadscore.html)
 [![Reportes 30/30](https://img.shields.io/badge/reportes-30%2F30-brightgreen.svg)](case/reportbot.html)
 
+**[Portfolio](https://fperezdev.github.io/) · [Demo en vivo](https://ai.fperez.top/) · [Caso FlowWatch](apps/flowwatch)**
+
+<sub>English summary: four production-ready automation modules on n8n + any OpenAI-compatible
+LLM — WhatsApp/webchat assistant with human handoff, PDF invoice extraction with validation,
+lead capture & scoring, and monthly sales reports. Runs with one command and no API keys
+(deterministic mock LLM included); each module ships its own golden set and a reproducible
+evaluation.</sub>
+
 
 ### Automatización con IA para PyMEs — de punta a punta
 
