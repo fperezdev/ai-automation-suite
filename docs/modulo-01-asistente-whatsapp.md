@@ -91,11 +91,26 @@ Definí dos variables de entorno y activá el nodo *Send via Graph API*:
 En Meta, el webhook apunta a `https://<tu-host>/webhook/whatsapp-dental` (misma URL para
 GET y POST). Para un demo alcanza el **número de prueba** gratuito de Cloud API — sin SIM.
 
+## Aviso de derivación a recepción
+
+Cuando el agente deriva (reclamo, urgencia fuera de horario, pedido de diagnóstico o de una
+persona), el flujo guarda la fila en `wa_handoffs` y además manda un correo a recepción con el
+contacto, el motivo, el mensaje original y la respuesta que ya recibió el paciente.
+
+| Env var | Valor |
+|---|---|
+| `HANDOFF_ALERT_TO` | correo de recepción; si está vacío, el nodo se salta |
+| Credencial `smtp` en n8n | casilla que envía el aviso (Gmail con contraseña de aplicación) |
+
+Los nodos son *Alert Enabled?* (guarda por `$env.HANDOFF_ALERT_TO`) y *Email Reception*
+(`continueRegularOutput`: si el correo falla, el paciente ya recibió su respuesta y el turno
+queda registrado igual).
+
 ## Adapters de producción
 
 | El demo usa | Cambiar por |
 |---|---|
 | Manejo por mensaje sin estado | Un store de sesión (Postgres/Redis) para memoria multi-turno |
-| Data Table `wa_handoffs` | Aviso por Slack/email a la recepción de la clínica |
+| Data Table `wa_handoffs` + correo a recepción | Slack/email del cliente a su propia casilla; el correo sale con `HANDOFF_ALERT_TO` |
 | TF-IDF en un Code node | Vector store (pgvector, Qdrant) con embeddings |
 | KB dentro del nodo | RAG sobre el sitio, la lista de precios y las FAQ de la clínica |

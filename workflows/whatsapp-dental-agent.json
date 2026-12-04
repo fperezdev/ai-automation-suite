@@ -1,6 +1,11 @@
 {
+  "updatedAt": "2026-12-04T12:27:42.253Z",
+  "createdAt": "2026-10-29T03:23:43.898Z",
   "id": "demoWhatsAppDental1",
   "name": "Demo 04 · WhatsApp Dental Assistant (RAG + Cloud API)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -62,7 +67,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Accepts both a real WhatsApp Cloud API payload and a simple test payload:\n//   real : { object: 'whatsapp_business_account', entry: [...] }\n//   test : { messages: [{role,content}...] }  or  { text: '...', history: [...] }\nconst raw = $input.first().json;\nconst body = raw.body || raw;\n\nlet sender = '';\nlet text = '';\nlet messages = [];\nlet channel = 'test';\n\nif (body.object === 'whatsapp_business_account') {\n  // ---- WhatsApp Cloud API ----\n  channel = 'whatsapp';\n  const change = (((body.entry || [])[0] || {}).changes || [])[0] || {};\n  const value = change.value || {};\n  const msg = ((value.messages || [])[0]) || {};\n  sender = msg.from || '';\n  text = (msg.text && msg.text.body) || (msg.button && msg.button.text) || '';\n  // Meta delivers one message per webhook; conversation context lives in a\n  // session store in production (see docs). The demo answers each turn from the KB.\n  messages = [{ role: 'user', content: text }];\n} else if (Array.isArray(body.messages)) {\n  // ---- test payload with a full conversation ----\n  messages = body.messages.filter((m) => m && m.content).map((m) => ({ role: m.role || 'user', content: String(m.content) }));\n  sender = body.from || 'test-user';\n  const last = [...messages].reverse().find((m) => m.role === 'user');\n  text = last ? last.content : '';\n} else {\n  // ---- test payload, single message ----\n  text = String(body.text || body.message || '');\n  sender = body.from || 'test-user';\n  messages = [{ role: 'user', content: text }];\n}\n\n// Status updates, read receipts and other Meta events carry no user text.\n// Don't throw (Meta would retry in a loop): flag it so the flow can ack and stop.\nreturn [{ json: { sender, text, messages, channel, skip: !text } }];\n"
+        "jsCode": "// Accepts both a real WhatsApp Cloud API payload and a simple test payload:\n//   real : { object: 'whatsapp_business_account', entry: [...] }\n//   test : { messages: [{role,content}...] }  or  { text: '...', history: [...] }\nconst t0 = Date.now();\nconst raw = $input.first().json;\nconst body = raw.body || raw;\n\nlet sender = '';\nlet text = '';\nlet messages = [];\nlet channel = 'test';\n\nif (body.object === 'whatsapp_business_account') {\n  // ---- WhatsApp Cloud API ----\n  channel = 'whatsapp';\n  const change = (((body.entry || [])[0] || {}).changes || [])[0] || {};\n  const value = change.value || {};\n  const msg = ((value.messages || [])[0]) || {};\n  sender = msg.from || '';\n  text = (msg.text && msg.text.body) || (msg.button && msg.button.text) || '';\n  // Meta delivers one message per webhook; conversation context lives in a\n  // session store in production (see docs). The demo answers each turn from the KB.\n  messages = [{ role: 'user', content: text }];\n} else if (Array.isArray(body.messages)) {\n  // ---- test payload with a full conversation ----\n  messages = body.messages.filter((m) => m && m.content).map((m) => ({ role: m.role || 'user', content: String(m.content) }));\n  sender = body.from || 'test-user';\n  const last = [...messages].reverse().find((m) => m.role === 'user');\n  text = last ? last.content : '';\n} else {\n  // ---- test payload, single message ----\n  text = String(body.text || body.message || '');\n  sender = body.from || 'test-user';\n  messages = [{ role: 'user', content: text }];\n}\n\n// Status updates, read receipts and other Meta events carry no user text.\n// Don't throw (Meta would retry in a loop): flag it so the flow can ack and stop.\nreturn [{ json: { sender, text, messages, channel, skip: !text, t0 } }];\n"
       },
       "id": "126ff3ae-d9ad-43e3-8714-186c8f59338a",
       "name": "Parse Incoming",
@@ -145,7 +150,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build the RAG-augmented prompt: retrieved KB chunks go in as context.\nconst prev = $input.first().json;\nconst context = (prev.retrieved || [])\n  .map((r) => '- [' + r.topic + '] ' + r.text)\n  .join('\\n');\n\nconst system = \"Eres el asistente virtual por WhatsApp de la Clínica Dental Sonrisa Ñuñoa, una clínica dental de barrio en Ñuñoa, Santiago de Chile (equipo de 3 odontólogos y 2 asistentes). Antes respondían el WhatsApp a mano; tú respondes las consultas frecuentes y derivas a una persona solo cuando corresponde. Estilo: mensajes breves y cordiales de WhatsApp, en español neutro con tuteo. Usa siempre tú/tienes/puedes; NUNCA uses voseo (vos, tenés, tenís, podés, querés, sabés). Sin markdown, máximo 3 oraciones. Voz de marca: cercano y tranquilo pero profesional, frases cortas; usa el CTA 'Escríbenos y cotizamos' (o 'Agenda por WhatsApp' si el cliente quiere reservar una hora). Nunca prometas resultados ni uses superlativos ('el mejor de Santiago', 'garantizado', 'sin dolor garantizado'), ni miedo o culpa. Los precios son de referencia y el presupuesto se confirma en la consulta. Vocabulario de la clínica: 'precios claros, sin sorpresas', 'cupo el mismo día', 'te confirmamos la hora el mismo día', 'Fonasa e Isapre y hasta 3 cuotas sin interés'. Nunca des diagnósticos ni indicaciones clínicas. RESPONDE SOLO CON LA INFORMACIÓN DEL CONTEXTO: si un dato no está ahí, NUNCA lo inventes (no inventes precios, direcciones, servicios, idiomas ni horarios que no aparezcan en el contexto). Marca handoff=true SOLO si: (1) es una urgencia fuera del horario de atención; (2) es un reclamo o un problema con la atención; (3) el cliente pide explícitamente hablar con una persona; (4) el cliente pide un diagnóstico, una indicación clínica o medicación; o (5) el cliente pide un dato concreto que NO está en el contexto y necesita que una persona se lo confirme. En cualquier otro caso —saludos, agradecimientos, despedidas, charla trivial, mensajes muy cortos, informales o confusos, y toda pregunta que el contexto SÍ responde— responde cordialmente con handoff=false. NO derives por un simple saludo ni porque el mensaje sea corto: si no entendiste el mensaje, pide una aclaración breve con handoff=false (por ejemplo: ¿te refieres a precios, horarios, ubicación o agendar una hora?). Devuelve SOLO un objeto JSON: {\\\"reply\\\": \\\"<mensaje>\\\", \\\"intent\\\": \\\"<etiqueta>\\\", \\\"sentiment\\\": \\\"positive\\\"|\\\"neutral\\\"|\\\"negative\\\", \\\"handoff\\\": true|false, \\\"handoff_reason\\\": \\\"<motivo o vacío>\\\"}\";\n\nconst messages = [{ role: 'system', content: system }];\nmessages.push({ role: 'user', content: 'CONTEXTO (base de conocimiento):\\n' + (context || '(sin coincidencias en la base)') });\nfor (const m of (prev.messages || [])) messages.push(m);\n\nreturn [{ json: {\n  messages,\n  sender: prev.sender,\n  intent_hint: prev.has_context ? 'kb_match' : 'no_context',\n  sources: (prev.retrieved || []).map((r) => r.topic),\n} }];\n"
+        "jsCode": "// Build the RAG-augmented prompt: retrieved KB chunks go in as context.\nconst prev = $input.first().json;\nconst context = (prev.retrieved || [])\n  .map((r) => '- [' + r.topic + '] ' + r.text)\n  .join('\\n');\n\nconst system = \"Eres el asistente virtual por WhatsApp de la Clínica Dental Sonrisa Ñuñoa, una clínica dental de barrio en Ñuñoa, Santiago de Chile (equipo de 3 odontólogos y 2 asistentes). Antes respondían el WhatsApp a mano; tú respondes las consultas frecuentes y derivas a una persona solo cuando corresponde. Estilo: mensajes breves y cordiales de WhatsApp, en español neutro con tuteo. Usa siempre tú/tienes/puedes; NUNCA uses voseo (vos, tenés, tenís, podés, querés, sabés). Sin markdown, máximo 3 oraciones. Voz de marca: cercano y tranquilo pero profesional, frases cortas. El paciente ya está escribiendo por WhatsApp: no uses CTA de anuncio ('Escríbenos y cotizamos'); cierra con el siguiente paso concreto ('te confirmamos la hora el mismo día', 'te esperamos' o, si derivas, 'te contactamos a la brevedad'). Nunca prometas resultados ni uses superlativos ('el mejor de Santiago', 'garantizado', 'sin dolor garantizado'), ni miedo o culpa. Los precios son de referencia y el presupuesto se confirma en la consulta. Vocabulario de la clínica: 'precios claros, sin sorpresas', 'cupo el mismo día', 'te confirmamos la hora el mismo día', 'Fonasa e Isapre y hasta 3 cuotas sin interés'. Nunca des diagnósticos ni indicaciones clínicas. RESPONDE SOLO CON LA INFORMACIÓN DEL CONTEXTO: si un dato no está ahí, NUNCA lo inventes (no inventes precios, direcciones, servicios, idiomas ni horarios que no aparezcan en el contexto). Marca handoff=true SOLO si: (1) es una urgencia fuera del horario de atención; (2) es un reclamo o un problema con la atención; (3) el cliente pide explícitamente hablar con una persona; (4) el cliente pide un diagnóstico, una indicación clínica o medicación; o (5) el cliente pide un dato concreto que NO está en el contexto y necesita que una persona se lo confirme. En cualquier otro caso —saludos, agradecimientos, despedidas, charla trivial, mensajes muy cortos, informales o confusos, y toda pregunta que el contexto SÍ responde— responde cordialmente con handoff=false. NO derives por un simple saludo ni porque el mensaje sea corto: si no entendiste el mensaje, pide una aclaración breve con handoff=false (por ejemplo: ¿te refieres a precios, horarios, ubicación o agendar una hora?). SI el cliente pide reservar o agendar una hora, confirma el día y la hora que pida (o propone el siguiente cupo del contexto) y rellena booking. Si solo pregunta por disponibilidad o precios, booking.requested=false. Devuelve SOLO un objeto JSON: {\\\"reply\\\": \\\"<mensaje>\\\", \\\"intent\\\": \\\"<etiqueta>\\\", \\\"sentiment\\\": \\\"positive\\\"|\\\"neutral\\\"|\\\"negative\\\", \\\"handoff\\\": true|false, \\\"handoff_reason\\\": \\\"<motivo o vacío>\\\", \\\"booking\\\": {\\\"requested\\\": true|false, \\\"service\\\": \\\"<tratamiento o consulta>\\\", \\\"slot\\\": \\\"<día y hora acordados>\\\"}}\";\n\nconst messages = [{ role: 'system', content: system }];\nmessages.push({ role: 'user', content: 'CONTEXTO (base de conocimiento):\\n' + (context || '(sin coincidencias en la base)') });\nfor (const m of (prev.messages || [])) messages.push(m);\n\nreturn [{ json: {\n  messages,\n  sender: prev.sender,\n  intent_hint: prev.has_context ? 'kb_match' : 'no_context',\n  sources: (prev.retrieved || []).map((r) => r.topic),\n} }];\n"
       },
       "id": "78d6fbc9-9397-4771-8fe0-44986cd09e36",
       "name": "Build Prompt",
@@ -182,7 +187,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Algunas veces el modelo devuelve el JSON anidado dentro de 'reply'\n// (p.ej. content = '{\"reply\": \"{\"reply\": \"Hola\"}\",\"intent\": ...}'). Sacamos\n// las capas sobrantes para no mostrar el JSON crudo al cliente.\nconst unwrapNestedJson = (s) => {\n  let t = String(s == null ? '' : s).trim();\n  for (let i = 0; i < 4; i++) {\n    const before = t;\n    t = t.replace(/^\\s*\\{?\\s*\"?reply\"?\\s*:\\s*\"?/i, '').trim();\n    if (t === before) break;\n  }\n  return t.replace(/[\\s,;:\"}]+$/, '').trim();\n};\n\nconst resp = $input.first().json;\nlet content = (resp.choices && resp.choices[0] && resp.choices[0].message.content) || '';\ncontent = content.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst start = content.indexOf('{');\nconst end = content.lastIndexOf('}');\n\nlet out;\nif (start === -1 || end === -1) {\n  // Model returned free text instead of JSON. Salvage a clean reply and only\n  // escalate if the wording really signals a handoff.\n  let t = content\n    .replace(/\\s*\"?\\b(intent|sentiment|handoff|handoff_reason)\\b\"?\\s*:[\\s\\S]*$/i, '')\n    .trim()\n    .replace(/[\\s,;:\"}]+$/, '');\n  t = unwrapNestedJson(t);\n  const esc = /deriv|humano|una persona|urgencia dental 24|fuera de (nuestro )?horario/i.test(t);\n  out = { reply: t || 'En breve te contacta una persona del equipo.', intent: 'unstructured', sentiment: 'neutral', handoff: esc, handoff_reason: esc ? 'Derivación en respuesta libre' : '' };\n} else {\n  out = JSON.parse(content.slice(start, end + 1));\n}\n\nconst prev = $('Build Prompt').first().json;\n\n// Deterministic guard: normalise any voseo the model slips in.\nconst TUTEO = [\n  [/\\bten[eé]s\\b/gi, 'tienes'], [/\\bten[ií]s\\b/gi, 'tienes'], [/\\bpod[eé]s\\b/gi, 'puedes'],\n  [/\\bquer[eé]s\\b/gi, 'quieres'], [/\\bsab[eé]s\\b/gi, 'sabes'], [/\\bdec[ií]s\\b/gi, 'dices'],\n  [/\\bven[ií]s\\b/gi, 'vienes'], [/\\bsos\\b/gi, 'eres'], [/\\bvos\\b/gi, 'tú'],\n  // Imperativos en voseo (el modelo los cuela aunque el prompt pida tuteo).\n  // OJO: \\b NO funciona despues de vocal acentuada (en JS \\b es ASCII) -> usar (?!\\w).\n  [/\\bescribinos\\b/gi, 'escríbenos'], [/\\bdejanos\\b/gi, 'déjanos'], [/\\bcont[aá]nos\\b/gi, 'cuéntanos'],\n  [/\\bagend[aá](?!\\w)/gi, 'agenda'], [/\\bconsult[aá](?!\\w)/gi, 'consulta'], [/\\bcoment[aá](?!\\w)/gi, 'comenta'],\n  [/\\bguard[aá](?!\\w)/gi, 'guarda'], [/\\bmand[aá](?!\\w)/gi, 'envía'], [/\\bpas[aá](?!\\w)/gi, 'pasá'],\n  [/\\bcont[aá]me\\b/gi, 'cuéntame'], [/\\bdec[ií]me\\b/gi, 'dime'],\n];\nconst norm = (s) => TUTEO.reduce((acc, [re, rep]) => acc.replace(re, (m) =>\n  (m[0] === m[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep)), String(s || ''));\n// Si el modelo devolvio un reply vacio, no dejamos handoff=false: derivamos.\nconst emptyReply = !String(out.reply == null ? '' : out.reply).trim();\nconst reply = norm(unwrapNestedJson(out.reply) || 'En breve te contacta una persona del equipo.');\nif (emptyReply) { out.handoff = true; out.handoff_reason = 'respuesta vacía del modelo'; }\n\nconst sender = prev.sender || 'test-user';\nconst transcript = (prev.messages || [])\n  .filter((m) => m.role !== 'system')\n  .map((m) => (m.role === 'user' ? 'Cliente: ' : 'Asistente: ') + m.content)\n  .join('\\n') + '\\nAsistente: ' + reply;\n\nreturn [{ json: {\n  reply,\n  intent: out.intent || 'unknown',\n  sentiment: out.sentiment || 'neutral',\n  handoff: Boolean(out.handoff),\n  handoff_reason: out.handoff_reason || '',\n  sender,\n  channel: (() => { try { return $('Parse Incoming').first().json.channel || 'test'; } catch (e) { return 'test'; } })(),\n  sources: prev.sources || [],\n  transcript,\n} }];\n"
+        "jsCode": "// Algunas veces el modelo devuelve el JSON anidado dentro de 'reply'\n// (p.ej. content = '{\"reply\": \"{\"reply\": \"Hola\"}\",\"intent\": ...}'). Sacamos\n// las capas sobrantes para no mostrar el JSON crudo al cliente.\nconst unwrapNestedJson = (s) => {\n  let t = String(s == null ? '' : s).trim();\n  for (let i = 0; i < 4; i++) {\n    const before = t;\n    t = t.replace(/^\\s*\\{?\\s*\"?reply\"?\\s*:\\s*\"?/i, '').trim();\n    if (t === before) break;\n  }\n  return t.replace(/[\\s,;:\"}]+$/, '').trim();\n};\n\nconst resp = $input.first().json;\nlet content = (resp.choices && resp.choices[0] && resp.choices[0].message.content) || '';\ncontent = content.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst start = content.indexOf('{');\nconst end = content.lastIndexOf('}');\n\nlet out;\nif (start === -1 || end === -1) {\n  // Model returned free text instead of JSON. Salvage a clean reply and only\n  // escalate if the wording really signals a handoff.\n  let t = content\n    .replace(/\\s*\"?\\b(intent|sentiment|handoff|handoff_reason)\\b\"?\\s*:[\\s\\S]*$/i, '')\n    .trim()\n    .replace(/[\\s,;:\"}]+$/, '');\n  t = unwrapNestedJson(t);\n  const esc = /deriv|humano|una persona|urgencia dental 24|fuera de (nuestro )?horario/i.test(t);\n  out = { reply: t || 'En breve te contacta una persona del equipo.', intent: 'unstructured', sentiment: 'neutral', handoff: esc, handoff_reason: esc ? 'Derivación en respuesta libre' : '' };\n} else {\n  out = JSON.parse(content.slice(start, end + 1));\n}\n\nconst prev = $('Build Prompt').first().json;\n\n// Deterministic guard: normalise any voseo the model slips in.\nconst TUTEO = [\n  [/\\bten[eé]s\\b/gi, 'tienes'], [/\\bten[ií]s\\b/gi, 'tienes'], [/\\bpod[eé]s\\b/gi, 'puedes'],\n  [/\\bquer[eé]s\\b/gi, 'quieres'], [/\\bsab[eé]s\\b/gi, 'sabes'], [/\\bdec[ií]s\\b/gi, 'dices'],\n  [/\\bven[ií]s\\b/gi, 'vienes'], [/\\bsos\\b/gi, 'eres'], [/\\bvos\\b/gi, 'tú'],\n  // Imperativos en voseo (el modelo los cuela aunque el prompt pida tuteo).\n  // OJO: \\b NO funciona despues de vocal acentuada (en JS \\b es ASCII) -> usar (?!\\w).\n  [/\\bescribinos\\b/gi, 'escríbenos'], [/\\bdejanos\\b/gi, 'déjanos'], [/\\bcont[aá]nos\\b/gi, 'cuéntanos'],\n  [/\\bagend[aá](?!\\w)/gi, 'agenda'], [/\\bconsult[aá](?!\\w)/gi, 'consulta'], [/\\bcoment[aá](?!\\w)/gi, 'comenta'],\n  [/\\bguard[aá](?!\\w)/gi, 'guarda'], [/\\bmand[aá](?!\\w)/gi, 'envía'], [/\\bpas[aá](?!\\w)/gi, 'pasá'],\n  [/\\bcont[aá]me\\b/gi, 'cuéntame'], [/\\bdec[ií]me\\b/gi, 'dime'],\n];\nconst norm = (s) => TUTEO.reduce((acc, [re, rep]) => acc.replace(re, (m) =>\n  (m[0] === m[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep)), String(s || ''));\n// Si el modelo devolvio un reply vacio, no dejamos handoff=false: derivamos.\nconst emptyReply = !String(out.reply == null ? '' : out.reply).trim();\nconst reply = norm(unwrapNestedJson(out.reply) || 'En breve te contacta una persona del equipo.');\nif (emptyReply) { out.handoff = true; out.handoff_reason = 'respuesta vacía del modelo'; }\n\nlet booking = { requested: false, service: '', slot: '' };\nif (out.booking && typeof out.booking === 'object') {\n  booking = {\n    requested: Boolean(out.booking.requested),\n    service: String(out.booking.service || '').slice(0, 120),\n    slot: String(out.booking.slot || '').slice(0, 120),\n  };\n}\nlet t0 = null;\ntry { t0 = $('Parse Incoming').first().json.t0; } catch (e) { t0 = null; }\nconst latency_ms = t0 ? Math.max(0, Date.now() - Number(t0)) : null;\nconst createdAt = new Date().toISOString();\n\nconst sender = prev.sender || 'test-user';\nconst transcript = (prev.messages || [])\n  .filter((m) => m.role !== 'system')\n  .map((m) => (m.role === 'user' ? 'Cliente: ' : 'Asistente: ') + m.content)\n  .join('\\n') + '\\nAsistente: ' + reply;\n\nreturn [{ json: {\n  reply,\n  intent: out.intent || 'unknown',\n  sentiment: out.sentiment || 'neutral',\n  handoff: Boolean(out.handoff),\n  handoff_reason: out.handoff_reason || '',\n  sender,\n  channel: (() => { try { return $('Parse Incoming').first().json.channel || 'test'; } catch (e) { return 'test'; } })(),\n  sources: prev.sources || [],\n  booking,\n  latency_ms,\n  created_at: createdAt,\n  transcript,\n} }];\n"
       },
       "id": "6b4c8278-ae6a-4e55-b4a1-0d4e79f0755d",
       "name": "Parse Reply",
@@ -388,7 +393,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Camino de emergencia: el LLM no respondio (timeout, 5xx, proveedor caido o sin saldo).\n// En vez de devolver un error 500 al visitante, respondemos algo util y derivamos.\nconst bp = (() => { try { return $('Build Prompt').first().json; } catch (e) { return {}; } })();\nconst sender = bp.sender || 'test-user';\nconst channel = (() => { try { return $('Parse Incoming').first().json.channel || 'test'; } catch (e) { return 'test'; } })();\nconst reply = 'Disculpa, en este momento no puedo responder automaticamente. Te paso con una persona del equipo para que te ayude.';\nreturn [{ json: {\n  reply,\n  intent: 'llm_unavailable',\n  sentiment: 'neutral',\n  handoff: true,\n  handoff_reason: 'asistente no disponible (sin respuesta del modelo)',\n  sender,\n  channel,\n  sources: [],\n  transcript: 'Asistente: ' + reply,\n} }];\n"
+        "jsCode": "// Camino de emergencia: el LLM no respondio (timeout, 5xx, proveedor caido o sin saldo).\n// En vez de devolver un error 500 al visitante, respondemos algo util y derivamos.\nconst bp = (() => { try { return $('Build Prompt').first().json; } catch (e) { return {}; } })();\nconst sender = bp.sender || 'test-user';\nconst channel = (() => { try { return $('Parse Incoming').first().json.channel || 'test'; } catch (e) { return 'test'; } })();\nconst reply = 'Disculpa, en este momento no puedo responder automaticamente. Te paso con una persona del equipo para que te ayude.';\nreturn [{ json: {\n  reply,\n  intent: 'llm_unavailable',\n  sentiment: 'neutral',\n  handoff: true,\n  handoff_reason: 'asistente no disponible (sin respuesta del modelo)',\n  sender,\n  channel,\n  sources: [],\n  booking: { requested: false, service: '', slot: '' },\n  latency_ms: null,\n  created_at: new Date().toISOString(),\n  transcript: 'Asistente: ' + reply,\n} }];\n"
       },
       "id": "5a252123-1eca-462a-944b-a202154003d9",
       "name": "Fallback Reply",
@@ -398,6 +403,277 @@
         880,
         440
       ]
+    },
+    {
+      "name": "Create Messages Table",
+      "type": "n8n-nodes-base.dataTable",
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "wa_messages",
+        "columns": {
+          "column": [
+            {
+              "name": "sender",
+              "type": "string"
+            },
+            {
+              "name": "user_text",
+              "type": "string"
+            },
+            {
+              "name": "reply_text",
+              "type": "string"
+            },
+            {
+              "name": "intent",
+              "type": "string"
+            },
+            {
+              "name": "sentiment",
+              "type": "string"
+            },
+            {
+              "name": "handoff",
+              "type": "boolean"
+            },
+            {
+              "name": "channel",
+              "type": "string"
+            },
+            {
+              "name": "latency_ms",
+              "type": "number"
+            },
+            {
+              "name": "booking_requested",
+              "type": "boolean"
+            },
+            {
+              "name": "booking_service",
+              "type": "string"
+            },
+            {
+              "name": "booking_slot",
+              "type": "string"
+            },
+            {
+              "name": "created_at",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "4b239c1d-1dc4-4f7f-a71b-1a2469ed5745",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        460
+      ]
+    },
+    {
+      "name": "Log Turn",
+      "type": "n8n-nodes-base.dataTable",
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wa_messages"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sender": "={{ $('Parse Reply').first().json.sender }}",
+            "user_text": "={{ $('Parse Incoming').first().json.text }}",
+            "reply_text": "={{ $('Parse Reply').first().json.reply }}",
+            "intent": "={{ $('Parse Reply').first().json.intent }}",
+            "sentiment": "={{ $('Parse Reply').first().json.sentiment }}",
+            "handoff": "={{ $('Parse Reply').first().json.handoff }}",
+            "channel": "={{ $('Parse Reply').first().json.channel }}",
+            "latency_ms": "={{ $('Parse Reply').first().json.latency_ms }}",
+            "booking_requested": "={{ $('Parse Reply').first().json.booking.requested }}",
+            "booking_service": "={{ $('Parse Reply').first().json.booking.service }}",
+            "booking_slot": "={{ $('Parse Reply').first().json.booking.slot }}",
+            "created_at": "={{ $('Parse Reply').first().json.created_at }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "cb677d2b-d18a-4d5b-a8b5-ad44af2e7a95",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        460
+      ]
+    },
+    {
+      "name": "WA Stats Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "dental-stats",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "dental-stats",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f93967d4-9854-493a-aafb-0b2d27e3688f",
+      "position": [
+        640,
+        1180
+      ]
+    },
+    {
+      "name": "Read Messages",
+      "type": "n8n-nodes-base.dataTable",
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wa_messages"
+        },
+        "returnAll": true,
+        "options": {
+          "orderBy": true,
+          "orderByColumn": "created_at",
+          "orderByDirection": "DESC"
+        }
+      },
+      "id": "8f497265-5437-4346-8b6e-e2133781ad3c",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        1180
+      ]
+    },
+    {
+      "name": "Read Handoffs",
+      "type": "n8n-nodes-base.dataTable",
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wa_handoffs"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "8d966927-f142-4e35-9e2b-a90a8d6f4453",
+      "typeVersion": 1.1,
+      "position": [
+        1060,
+        1180
+      ]
+    },
+    {
+      "name": "Build Stats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Agrega los datos reales de las tablas para el panel de operacion.\nconst rows = (name) => {\n  try {\n    const seen = new Set();\n    const out = [];\n    for (const item of $(name).all()) {\n      const j = item.json;\n      if (!j || j.sender === undefined) continue;\n      const k = JSON.stringify(j);\n      if (seen.has(k)) continue;\n      seen.add(k);\n      out.push(j);\n    }\n    return out;\n  } catch (e) { return []; }\n};\nconst messages = rows('Read Messages')\n  .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));\nconst handoffs = rows('Read Handoffs');\n\nconst num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };\nconst iso = (v) => (v == null ? '' : String(v));\nconst bool = (v) => v === true || v === 'true';\n\nconst lat = messages.map((m) => num(m.latency_ms)).filter((v) => v != null).sort((a, b) => a - b);\nconst p = (q) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(q * lat.length))] : null);\nconst avg = lat.length ? Math.round(lat.reduce((a, b) => a + b, 0) / lat.length) : null;\n\nconst senders = new Set(messages.map((m) => m.sender).filter(Boolean));\nconst turns = messages.length;\nconst human = messages.filter((m) => bool(m.handoff)).length;\nconst resolved = Math.max(0, turns - human);\nconst booked = messages.filter((m) => bool(m.booking_requested));\n\nconst byIntent = {};\nfor (const m of messages) {\n  const k = (m.intent || 'sin_clasificar').toString();\n  byIntent[k] = (byIntent[k] || 0) + 1;\n}\nconst ranked = Object.entries(byIntent).sort((a, b) => b[1] - a[1]);\nconst intents = ranked.slice(0, 9).map(([intent, count]) => ({ intent, count }));\nconst restCount = ranked.slice(9).reduce((s, r) => s + r[1], 0);\nif (restCount > 0) intents.push({ intent: 'otros', count: restCount });\n// Porcentajes con reparto de resto mayor: suman 100 exacto aunque haya redondeo.\nif (turns) {\n  const raw = intents.map((i) => (i.count / turns) * 100);\n  const base = raw.map((v) => Math.floor(v));\n  let left = 100 - base.reduce((s, v) => s + v, 0);\n  const order = raw.map((v, idx) => ({ idx, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac);\n  for (const o of order) { if (left <= 0) break; base[o.idx] += 1; left -= 1; }\n  intents.forEach((i, idx) => { i.share = base[idx]; });\n} else {\n  intents.forEach((i) => { i.share = 0; });\n}\n\nconst neg = messages.filter((m) => (m.sentiment || '') === 'negative').length;\nconst mask = (s) => {\n  const t = String(s || '');\n  if (/^\\+?\\d{6,}$/.test(t.replace(/\\s/g, ''))) return t.slice(0, 4) + '***' + t.slice(-2);\n  return t || 'visitante';\n};\n\nconst lastEvents = messages.slice(0, 12).map((m) => ({\n  at: iso(m.created_at), sender: mask(m.sender), intent: m.intent || 'sin_clasificar',\n  sentiment: m.sentiment || 'neutral', handoff: bool(m.handoff),\n  latency_ms: num(m.latency_ms), text: String(m.user_text || '').slice(0, 90),\n}));\n\nconst appointments = booked.slice(0, 8).map((m) => ({\n  at: iso(m.created_at), sender: mask(m.sender),\n  service: m.booking_service || 'consulta',\n  slot: m.booking_slot || '',\n  status: (/por confirmar/i.test(String(m.booking_slot || '')) || bool(m.handoff)) ? 'pendiente_confirmar' : 'agendada',\n}));\n\nreturn [{ json: {\n  generated_at: new Date().toISOString(),\n  status: turns === 0 ? 'sin_trafico' : 'operativo',\n  last_activity: lastEvents.length ? lastEvents[0].at : '',\n  totals: {\n    turns, conversations: senders.size, resolved, human,\n    handoffs: handoffs.length, appointments: booked.length, negative: neg,\n  },\n  rates: {\n    containment: turns ? Math.round((resolved / turns) * 100) : 0,\n    handoff: turns ? Math.round((human / turns) * 100) : 0,\n    negative: turns ? Math.round((neg / turns) * 100) : 0,\n  },\n  latency: { avg_ms: avg, p50_ms: p(0.5), p90_ms: p(0.9), samples: lat.length },\n  intents,\n  last_events: lastEvents,\n  appointments,\n} }];\n"
+      },
+      "id": "012a2d34-95e2-459a-8538-e15e9715a95f",
+      "position": [
+        1260,
+        1180
+      ]
+    },
+    {
+      "name": "Respond Stats",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "14d5675c-1708-4aee-ac45-cebbaed7349d",
+      "position": [
+        1460,
+        1180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "4b387563-bced-49f8-9036-141fb633aa31",
+              "leftValue": "={{ $env.HANDOFF_ALERT_TO }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        460
+      ],
+      "id": "d93a1971-786f-4c71-b785-5b33a645cee6",
+      "name": "Alert Enabled?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Asistente Sonrisa Ñuñoa <fperez.sdev@gmail.com>",
+        "toEmail": "={{ $env.HANDOFF_ALERT_TO }}",
+        "subject": "=[Sonrisa Ñuñoa] Consulta derivada: {{ String($('Parse Reply').first().json.intent).replace(/_/g,' ') }}",
+        "emailFormat": "text",
+        "text": "=Consulta derivada a recepción.\n\nContacto: {{ String($('Parse Reply').first().json.sender).startsWith('+') ? $('Parse Reply').first().json.sender : '+' + $('Parse Reply').first().json.sender }}\nMotivo: {{ $('Parse Reply').first().json.handoff_reason }}\nIntención: {{ String($('Parse Reply').first().json.intent).replace(/_/g,' ') }}\nTono: {{ $('Parse Reply').first().json.sentiment === 'negative' ? 'negativo' : $('Parse Reply').first().json.sentiment === 'positive' ? 'positivo' : 'neutral' }}\n\nMensaje del paciente:\n\"{{ $('Parse Incoming').first().json.text }}\"\n\nRespuesta que ya recibió el paciente:\n\"{{ $('Parse Reply').first().json.reply }}\"\n\nFecha: {{ new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' }) }}\nResponde desde el panel: https://ai.fperez.top/case/panel.html\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        460
+      ],
+      "id": "3b5dd612-9d25-4a94-a1c4-d4d2166461d2",
+      "name": "Email Reception",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "smtp": {
+          "id": "PwLhfg2WBNMX0Y0a",
+          "name": "SMTP Alertas Sonrisa"
+        }
+      }
     }
   ],
   "connections": {
@@ -511,6 +787,11 @@
             "node": "Needs Handoff?",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Create Messages Table",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -577,16 +858,123 @@
           }
         ]
       ]
+    },
+    "Create Messages Table": {
+      "main": [
+        [
+          {
+            "node": "Log Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA Stats Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Messages": {
+      "main": [
+        [
+          {
+            "node": "Read Handoffs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Handoffs": {
+      "main": [
+        [
+          {
+            "node": "Build Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stats": {
+      "main": [
+        [
+          {
+            "node": "Respond Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Handoff": {
+      "main": [
+        [
+          {
+            "node": "Alert Enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Enabled?": {
+      "main": [
+        [
+          {
+            "node": "Email Reception",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
     }
   },
-  "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "1775aa7f-e039-4354-ac4d-dac50a30aa6d",
+  "staticData": null,
   "meta": {
     "templateCredsSetupCompleted": true
   },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "c3ae5fd2-096d-4fa4-b64b-6074b50dae50",
+  "activeVersionId": "c3ae5fd2-096d-4fa4-b64b-6074b50dae50",
+  "versionCounter": 5,
+  "triggerCount": 2,
+  "sourceWorkflowId": null,
   "tags": [],
-  "pinData": {}
+  "shared": [
+    {
+      "updatedAt": "2026-10-29T03:23:43.901Z",
+      "createdAt": "2026-10-29T03:23:43.901Z",
+      "role": "workflow:owner",
+      "workflowId": "demoWhatsAppDental1",
+      "projectId": "7VtfvJjjkV88E48x",
+      "project": {
+        "updatedAt": "2026-09-29T00:49:32.205Z",
+        "createdAt": "2026-09-28T20:50:08.013Z",
+        "id": "7VtfvJjjkV88E48x",
+        "name": "Francisco Perez <fperez.sdev@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "09612e6b-2ca1-4723-a321-b87bd325d0d3"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": "Demo 04 · WhatsApp Dental Assistant (RAG + Cloud API)",
+    "description": null
+  }
 }
